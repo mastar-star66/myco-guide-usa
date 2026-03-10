@@ -1,0 +1,40 @@
+{
+  "name": "MycoGuide USA — Psilocybin Fungi Database",
+  "short_name": "MycoGuide",
+  "description": "A comprehensive biogeographical and informational guide to psilocybin-containing fungi across all 50 US states, covering species, ecology, potency, safety, and clinical research.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#060e07",
+  "theme_color": "#0d1f0e",
+  "orientation": "portrait-primary",
+  "lang": "en-US",
+  "categories": ["education", "science", "reference"],
+  "icons": [
+    {
+      "src": "icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "State Explorer",
+      "url": "./index.html#explorer",
+      "description": "Browse psilocybin fungi by state"
+    },
+    {
+      "name": "Species Library",
+      "url": "./index.html#species",
+      "description": "View all documented species"
+    }
+  ]
+}

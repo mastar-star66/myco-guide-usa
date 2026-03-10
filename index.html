@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="A comprehensive biogeographical guide to psilocybin-containing fungi across all 50 US states."/>
+  <meta name="theme-color" content="#0d1f0e"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="MycoGuide"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="icon" href="icon-192.svg" type="image/svg+xml"/>
+  <link rel="apple-touch-icon" href="icon-192.svg"/>
+  <title>MycoGuide USA — Psilocybin Fungi Database</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ── CSS Custom Properties ───────────────────────────── */
+    :root {
+      --bg:         #060e07;
+      --surface:    #0d1f0e;
+      --card:       #112214;
+      --card-hover: #162b18;
+      --border:     #1e3a21;
+      --border-light: #2a4d2e;
+      --accent:     #5eef8a;
+      --accent-dim: #3aad62;
+      --accent2:    #b8f542;
+      --gold:       #c9a84c;
+      --gold-dim:   #8a6e28;
+      --text:       #ddeedd;
+      --text-muted: #7a9e7d;
+      --text-dim:   #4a6e4d;
+      --danger:     #ef5e5e;
+      --danger-dim: #8b2020;
+      --warning:    #f0b429;
+      --info:       #4ec9f0;
+      --radius:     10px;
+      --radius-lg:  18px;
+      --shadow:     0 4px 24px rgba(0,0,0,0.5);
+      --shadow-sm:  0 2px 8px rgba(0,0,0,0.35);
+      --font-heading: 'Playfair Display', Georgia, serif;
+      --font-body:    'Lora', Georgia, serif;
+      --font-mono:    'Courier Prime', monospace;
+      --transition:   0.22s ease;
+    }
+
+    /* ── Reset & Base ────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--accent); color: #060e07; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+
+    /* ── Mycelium background ─────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 20% 80%, rgba(94,239,138,0.04) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 20%, rgba(184,245,66,0.03) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Install Banner ──────────────────────────────────── */
+    #install-banner {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: linear-gradient(135deg, #0d2a10 0%, #142e16 50%, #0d2a10 100%);
+      border-bottom: 1px solid var(--accent);
+      padding: 12px 20px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 30px rgba(94,239,138,0.15);
+      animation: bannerSlide 0.4s ease;
+    }
+    #install-banner.visible { display: flex; }
+    @keyframes bannerSlide {
+      from { transform: translateY(-100%); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .banner-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 0 12px rgba(94,239,138,0.4);
+    }
+    .banner-icon img { width: 100%; height: 100%; }
+    .banner-text strong {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+    .banner-text span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .banner-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    #install-btn {
+      background: var(--accent);
+      color: #060e07;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      letter-spacing: 0.5px;
+    }
+    #install-btn:hover { background: var(--accent2); transform: scale(1.04); }
+    #dismiss-banner {
+      background: none;
+      border: 1px solid var(--border-light);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    #dismiss-banner:hover { border-color: var(--accent-dim); color: var(--text); }
+
+    /* ── Header ──────────────────────────────────────────── */
+    #app-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: rgba(6,14,7,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      transition: top var(--transition);
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .header-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 0 10px rgba(94,239,138,0.3);
+    }
+    .header-icon img { width: 100%; height: 100%; }
+    .header-title {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+    .header-subtitle {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .header-saved-count {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      background: var(--card);
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .header-saved-count:hover { border-color: var(--accent-dim); color: var(--text); }
+    .saved-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+    /* ── Navigation ──────────────────────────────────────── */
+    #main-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    #main-nav::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      padding: 14px 18px;
+      font-family: var(--font-heading);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all var(--transition);
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ── Layout ──────────────────────────────────────────── */
+    #app-content { position: relative; z-index: 1; }
+    .section-panel { display: none; padding: 32px 24px; max-width: 1280px; margin: 0 auto; }
+    .section-panel.active { display: block; }
+
+    /* ── Section Headers ─────────────────────────────────── */
+    .section-header {
+      margin-bottom: 32px;
+    }
+    .section-header h2 {
+      font-family: var(--font-heading);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 640px;
+    }
+
+    /* ── Cards ───────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: all var(--transition);
+    }
+    .card:hover { border-color: var(--border-light); background: var(--card-hover); }
+    .card h3 {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    /* ── Badges / Tags ───────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .badge-legal    { background: rgba(94,239,138,0.15); color: var(--accent); border: 1px solid var(--accent-dim); }
+    .badge-illegal  { background: rgba(239,94,94,0.12); color: var(--danger); border: 1px solid var(--danger-dim); }
+    .badge-partial  { background: rgba(240,180,41,0.12); color: var(--warning); border: 1px solid rgba(240,180,41,0.4); }
+    .badge-potency-vhigh { background: rgba(239,94,94,0.15); color: #ff8080; border: 1px solid rgba(239,94,94,0.4); }
+    .badge-potency-high  { background: rgba(240,130,41,0.15); color: #ffb060; border: 1px solid rgba(240,130,41,0.4); }
+    .badge-potency-mod   { background: rgba(240,180,41,0.15); color: var(--warning); border: 1px solid rgba(240,180,41,0.4); }
+    .badge-potency-low   { background: rgba(94,239,138,0.12); color: var(--accent); border: 1px solid var(--accent-dim); }
+    .badge-wood   { background: rgba(201,168,76,0.12); color: var(--gold); border: 1px solid var(--gold-dim); }
+    .badge-dung   { background: rgba(139,99,12,0.2); color: #c9a84c; border: 1px solid rgba(139,99,12,0.4); }
+    .badge-grass  { background: rgba(94,239,138,0.1); color: #8adc8a; border: 1px solid rgba(94,239,138,0.3); }
+
+    /* ── Buttons ─────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 20px;
+      border-radius: 20px;
+      font-family: var(--font-heading);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      border: none;
+      letter-spacing: 0.3px;
+    }
+    .btn-primary { background: var(--accent); color: #060e07; }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-light);
+    }
+    .btn-outline:hover { color: var(--text); border-color: var(--accent-dim); }
+    .btn-bookmark {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      font-size: 0.78rem;
+    }
+    .btn-bookmark.bookmarked { color: var(--gold); border-color: var(--gold-dim); }
+    .btn-bookmark:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+    /* ── Search / Inputs ─────────────────────────────────── */
+    .search-bar {
+      position: relative;
+      max-width: 480px;
+    }
+    .search-bar input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 16px 11px 44px;
+      border-radius: 24px;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .search-bar input:focus { border-color: var(--accent-dim); }
+    .search-bar input::placeholder { color: var(--text-dim); }
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    /* ── State Selector ──────────────────────────────────── */
+    select.state-select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 40px 11px 16px;
+      border-radius: var(--radius);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+      transition: border-color var(--transition);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234a6e4d' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      min-width: 220px;
+    }
+    select.state-select:focus { border-color: var(--accent-dim); }
+
+    /* ── Explorer Section ────────────────────────────────── */
+    .explorer-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .state-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 20px;
+    }
+    @media (max-width: 768px) {
+      .state-info-grid { grid-template-columns: 1fr; }
+    }
+    .state-meta-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .state-name {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .state-region {
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .meta-rows { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+    .meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.87rem;
+    }
+    .meta-label {
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      min-width: 80px;
+      padding-top: 2px;
+    }
+    .meta-value { color: var(--text); }
+    .species-list-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+    .species-list-card h3 {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+    .species-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: all var(--transition);
+      gap: 10px;
+    }
+    .species-item:last-child { border-bottom: none; }
+    .species-item:hover .species-name { color: var(--accent); }
+    .species-name {
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--text);
+      transition: color var(--transition);
+    }
+    .species-item-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+    /* Notes area */
+    .notes-area {
+      margin-top: 20px;
+    }
+    .notes-area label {
+      display: block;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .notes-area textarea {
+      width: 100%;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: var(--radius);
+      font-family: var(--font-body);
+      font-size: 0.87rem;
+      resize: vertical;
+      min-height: 90px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .notes-area textarea:focus { border-color: var(--accent-dim); }
+    .notes-saved-msg {
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-top: 6px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .notes-saved-msg.show { opacity: 1; }
+
+    /* ── Species Library ─────────────────────────────────── */
+    .species-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .species-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .species-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .species-card:hover { border-color: var(--accent-dim); background: var(--card-hover); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .species-card:hover::before { opacity: 1; }
+    .species-card-name {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .species-card-genus {
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .species-card-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .species-card-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .potency-bar-wrap { margin-top: 14px; }
+    .potency-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      margin-bottom: 5px;
+    }
+    .potency-bar-track {
+      height: 5px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .potency-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+
+    /* ── Species Detail Modal ────────────────────────────── */
+    #species-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: rgba(0,0,0,0.75);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #species-modal.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 32px;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 40px rgba(94,239,138,0.06);
+      animation: modalIn 0.3s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+    }
+    .modal-close:hover { color: var(--text); border-color: var(--accent-dim); }
+    .modal-species-name {
+      font-family: var(--font-heading);
+      font-size: 1.8rem;
+      font-style: italic;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .modal-section { margin-top: 20px; }
+    .modal-section h4 {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-section p { font-size: 0.9rem; color: var(--text-muted); }
+    .modal-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+    .modal-stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+    .modal-stat-label { font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .modal-stat-value { font-size: 1.1rem; font-family: var(--font-heading); color: var(--text); }
+    .modal-states-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .state-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .state-chip:hover { border-color: var(--accent-dim); color: var(--accent); }
+
+    /* ── Potency Section ─────────────────────────────────── */
+    .potency-comparison {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .potency-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 220px 1fr 100px;
+      align-items: center;
+      gap: 16px;
+      transition: all var(--transition);
+    }
+    .potency-row:hover { border-color: var(--border-light); }
+    .potency-species-name { font-style: italic; font-size: 0.9rem; }
+    .potency-bars { display: flex; flex-direction: column; gap: 6px; }
+    .potency-bar-row { display: flex; align-items: center; gap: 8px; }
+    .potency-bar-key { font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-dim); width: 65px; flex-shrink: 0; }
+    .p-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .p-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+    .p-fill-psilo  { background: linear-gradient(90deg, #4ec9f0, #5eef8a); }
+    .p-fill-psilocin { background: linear-gradient(90deg, #b8f542, #c9a84c); }
+    .potency-pct { font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-muted); text-align: right; }
+    @media (max-width: 640px) {
+      .potency-row { grid-template-columns: 1fr; }
+    }
+
+    /* ── Safety Section ──────────────────────────────────── */
+    .lookalike-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; margin-top: 24px; }
+    .lookalike-card {
+      background: var(--card);
+      border: 1px solid rgba(239,94,94,0.2);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+    .lookalike-card h3 {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      color: var(--danger);
+      margin-bottom: 4px;
+    }
+    .lookalike-card .danger-label {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: rgba(239,94,94,0.7);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .checklist { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+    .check-icon { flex-shrink: 0; margin-top: 2px; }
+    .check-icon.ok  { color: var(--accent); }
+    .check-icon.bad { color: var(--danger); }
+
+    /* ── Clinical Section ────────────────────────────────── */
+    .clinical-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin-top: 24px; }
+
+    /* ── Bookmarks Panel ─────────────────────────────────── */
+    #bookmarks-panel {
+      display: none;
+      position: fixed;
+      right: 0; top: 64px; bottom: 0;
+      width: 300px;
+      z-index: 850;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 24px;
+      overflow-y: auto;
+      box-shadow: -8px 0 30px rgba(0,0,0,0.4);
+      transition: transform var(--transition);
+    }
+    #bookmarks-panel.open { display: block; }
+    .bookmark-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .bookmark-item:hover .bookmark-name { color: var(--accent); }
+    .bookmark-name { font-size: 0.9rem; transition: color var(--transition); }
+    .bookmark-remove { color: var(--text-dim); font-size: 1.1rem; cursor: pointer; padding: 2px 6px; }
+    .bookmark-remove:hover { color: var(--danger); }
+
+    /* ── Responsive adjustments ──────────────────────────── */
+    @media (max-width: 520px) {
+      .section-panel { padding: 20px 16px; }
+      #app-header { padding: 0 16px; }
+      #main-nav { padding: 0 16px; }
+      .state-name { font-size: 1.6rem; }
+    }
+
+    /* ── Animations ──────────────────────────────────────── */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.35s ease forwards; }
+
+    /* ── Divider ─────────────────────────────────────────── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+    /* ── Info label-value pairs ──────────────────────────── */
+    .info-pair { display: flex; gap: 8px; margin-bottom: 8px; font-size: 0.87rem; }
+    .info-pair .lbl { color: var(--text-dim); min-width: 120px; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.8px; padding-top: 2px; }
+
+    /* ── State region color strip ────────────────────────── */
+    .region-strip {
+      height: 3px;
+      border-radius: 2px;
+      margin-bottom: 14px;
+    }
+    .region-northwest { background: linear-gradient(90deg, #4ec9f0, #5eef8a); }
+    .region-southwest  { background: linear-gradient(90deg, #f0b429, #c9a84c); }
+    .region-southeast  { background: linear-gradient(90deg, #5eef8a, #b8f542); }
+    .region-northeast  { background: linear-gradient(90deg, #b8f542, #4ec9f0); }
+    .region-midwest    { background: linear-gradient(90deg, #c9a84c, #8aab8c); }
+    .region-plains     { background: linear-gradient(90deg, #8aab8c, #b8f542); }
+    .region-south      { background: linear-gradient(90deg, #ef5e5e, #f0b429); }
+    .region-mountain   { background: linear-gradient(90deg, #4ec9f0, #b8f542); }
+    .region-noncontig  { background: linear-gradient(90deg, #c9a84c, #ef8e5e); }
+
+    /* Offline notice */
+    #offline-notice {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      border: 1px solid var(--warning);
+      color: var(--warning);
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      z-index: 1000;
+    }
+    body.offline #offline-notice { display: block; }
+  </style>
+</head>
+
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     INSTALL BANNER  —  pops up every visit when Chrome
+     has not yet installed the app
+═══════════════════════════════════════════════════════ -->
+<div id="install-banner" role="banner" aria-label="Install MycoGuide as an app">
+  <div class="banner-left">
+    <div class="banner-icon">
+      <img src="icon-192.svg" alt="MycoGuide icon"/>
+    </div>
+    <div class="banner-text">
+      <strong>📲 Install MycoGuide USA</strong>
+      <span>Add to your home screen for offline access &amp; faster loading</span>
+    </div>
+  </div>
+  <div class="banner-actions">
+    <button id="install-btn">Install</button>
+    <button id="dismiss-banner">Not now</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════════════ -->
+<header id="app-header">
+  <div class="header-logo">
+    <div class="header-icon"><img src="icon-192.svg" alt="MycoGuide"/></div>
+    <div>
+      <div class="header-title">MycoGuide USA</div>
+      <div class="header-subtitle">Psilocybin Fungi Database</div>
+    </div>
+  </div>
+  <div class="header-saved-count" id="bookmarks-toggle" title="View saved states">
+    <span class="saved-dot"></span>
+    <span id="saved-count-label">0 saved</span>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════
+     NAVIGATION TABS
+═══════════════════════════════════════════════════════ -->
+<nav id="main-nav" role="navigation">
+  <button class="nav-tab active" data-tab="explorer">🗺 State Explorer</button>
+  <button class="nav-tab" data-tab="species">🍄 Species Library</button>
+  <button class="nav-tab" data-tab="potency">⚗ Potency Guide</button>
+  <button class="nav-tab" data-tab="safety">⚠ Safety &amp; ID</button>
+  <button class="nav-tab" data-tab="clinical">🧬 Clinical Research</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════════════════ -->
+<main id="app-content">
+
+  <!-- ── EXPLORER ──────────────────────────────────────── -->
+  <section id="tab-explorer" class="section-panel active">
+    <div class="section-header">
+      <h2>State Explorer</h2>
+      <p>Select any US state to view documented psilocybin-containing fungi, growth environments, fruiting seasons, legal status, and ecological notes. Your notes are saved locally.</p>
+    </div>
+
+    <div class="explorer-controls">
+      <select class="state-select" id="state-select" aria-label="Select a state">
+        <option value="">— Select a State —</option>
+      </select>
+      <button class="btn btn-outline" id="random-state-btn">🎲 Random State</button>
+    </div>
+
+    <div id="state-display" style="display:none;">
+      <div class="state-info-grid fade-in">
+        <!-- Left: Meta -->
+        <div class="state-meta-card">
+          <div class="region-strip" id="state-region-strip"></div>
+          <div class="state-name" id="state-name-display">—</div>
+          <div class="state-region" id="state-region-display">—</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="badge" id="state-legal-badge">—</span>
+            <button class="btn btn-bookmark" id="bookmark-btn">☆ Save State</button>
+          </div>
+          <div class="meta-rows">
+            <div class="meta-row">
+              <span class="meta-label">Climate</span>
+              <span class="meta-value" id="state-climate">—</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Season</span>
+              <span class="meta-value" id="state-season">—</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Substrate</span>
+              <span class="meta-value" id="state-substrate">—</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">Hotspots</span>
+              <span class="meta-value" id="state-hotspots">—</span>
+            </div>
+          </div>
+          <div class="notes-area" style="margin-top:20px;">
+            <label for="state-notes-input">📝 Personal Field Notes (auto-saved)</label>
+            <textarea id="state-notes-input" placeholder="Add your own observations, sightings, or research notes here…"></textarea>
+            <div class="notes-saved-msg" id="notes-saved-msg">✓ Saved locally</div>
+          </div>
+        </div>
+        <!-- Right: Species list -->
+        <div class="species-list-card">
+          <h3>Documented Species</h3>
+          <p style="font-size:0.82rem;color:var(--text-dim);margin-bottom:16px;" id="state-notes-display">—</p>
+          <div id="state-species-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="state-placeholder" style="text-align:center;padding:60px 20px;color:var(--text-dim);">
+      <div style="font-size:3rem;margin-bottom:16px;">🍄</div>
+      <div style="font-family:var(--font-heading);font-size:1.2rem;color:var(--text-muted);">Choose a state above to begin</div>
+      <div style="font-size:0.85rem;margin-top:8px;">All 50 US states documented with species, ecology, and legal status</div>
+    </div>
+  </section>
+
+  <!-- ── SPECIES LIBRARY ────────────────────────────────── -->
+  <section id="tab-species" class="section-panel">
+    <div class="section-header">
+      <h2>Species Library</h2>
+      <p>Comprehensive profiles for every documented psilocybin-containing species found in the United States, covering morphology, ecology, potency, and distribution.</p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="species-search" placeholder="Search species by name or genus…"/>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="genus-filters">
+        <button class="btn btn-outline genus-filter active" data-genus="all">All</button>
+        <button class="btn btn-outline genus-filter" data-genus="Psilocybe">Psilocybe</button>
+        <button class="btn btn-outline genus-filter" data-genus="Panaeolus">Panaeolus</button>
+        <button class="btn btn-outline genus-filter" data-genus="Gymnopilus">Gymnopilus</button>
+        <button class="btn btn-outline genus-filter" data-genus="Pluteus">Pluteus</button>
+      </div>
+    </div>
+    <div class="species-grid" id="species-grid"></div>
+  </section>
+
+  <!-- ── POTENCY GUIDE ──────────────────────────────────── -->
+  <section id="tab-potency" class="section-panel">
+    <div class="section-header">
+      <h2>Potency &amp; Alkaloid Guide</h2>
+      <p>Comparative analysis of psilocybin and psilocin concentrations by species (% dry weight). Potency varies with substrate, humidity, and specimen age. Always approach any unknown mushroom with extreme caution.</p>
+    </div>
+    <div class="card" style="margin-bottom:24px;border-color:rgba(240,180,41,0.3);">
+      <p style="font-size:0.88rem;color:var(--warning);">⚠ These figures are averages from laboratory analyses and field reports. Real-world specimens may vary significantly. This data is for educational and harm-reduction purposes only.</p>
+    </div>
+    <div class="potency-comparison" id="potency-list"></div>
+  </section>
+
+  <!-- ── SAFETY & ID ────────────────────────────────────── -->
+  <section id="tab-safety" class="section-panel">
+    <div class="section-header">
+      <h2>Safety &amp; Identification</h2>
+      <p>Psilocybin mushrooms share habitats with several deadly look-alikes. Misidentification can be fatal. Never consume a wild mushroom unless verified by an expert mycologist.</p>
+    </div>
+
+    <div class="card" style="border-color:rgba(239,94,94,0.4);margin-bottom:28px;background:rgba(239,94,94,0.05);">
+      <h3 style="color:var(--danger);">⚠ Critical Safety Warning</h3>
+      <p style="font-size:0.9rem;margin-top:8px;color:var(--text-muted);">Many poisonous and lethal mushroom species share the same habitats, seasons, and appearance as psilocybin-containing fungi. <strong style="color:var(--text);">A single misidentified mushroom can cause irreversible organ failure and death.</strong> This guide is for educational purposes. Never forage based solely on digital references. Always consult a credentialed mycologist before handling or consuming any wild fungus.</p>
+    </div>
+
+    <h3 style="font-family:var(--font-heading);color:var(--text);margin-bottom:20px;font-size:1.3rem;">Deadly Look-alikes</h3>
+    <div class="lookalike-grid" id="lookalike-grid"></div>
+
+    <hr class="divider"/>
+
+    <h3 style="font-family:var(--font-heading);color:var(--text);margin-bottom:16px;font-size:1.3rem;">Identification Checklist</h3>
+    <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:16px;">Use this differential diagnosis approach — ALL criteria should be satisfied, not just some.</p>
+    <div class="card">
+      <div class="checklist" id="id-checklist"></div>
+    </div>
+  </section>
+
+  <!-- ── CLINICAL RESEARCH ──────────────────────────────── -->
+  <section id="tab-clinical" class="section-panel">
+    <div class="section-header">
+      <h2>Clinical Research &amp; Therapeutic Use</h2>
+      <p>An overview of the modern "psychedelic renaissance" — how psilocybin is being studied and regulated for mental health treatment across the United States.</p>
+    </div>
+    <div class="clinical-grid" id="clinical-grid"></div>
+  </section>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════
+     BOOKMARKS SIDE PANEL
+═══════════════════════════════════════════════════════ -->
+<div id="bookmarks-panel" role="complementary" aria-label="Saved states">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+    <h3 style="font-family:var(--font-heading);color:var(--accent);">Saved States</h3>
+    <button style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.2rem;" id="close-bookmarks">✕</button>
+  </div>
+  <div id="bookmarks-list"></div>
+  <div id="bookmarks-empty" style="color:var(--text-dim);font-size:0.85rem;padding:20px 0;">No states saved yet. Open a state in the Explorer and click "Save State".</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SPECIES DETAIL MODAL
+═══════════════════════════════════════════════════════ -->
+<div id="species-modal" role="dialog" aria-modal="true" aria-label="Species detail">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close-btn">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- Offline indicator -->
+<div id="offline-notice">📡 You're offline — app is running from cache</div>
+
+<!-- ══════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ──────────────────────────────────────────────────────
+   SERVICE WORKER REGISTRATION
+─────────────────────────────────────────────────────── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('[MycoGuide] SW registered:', reg.scope))
+      .catch(err => console.warn('[MycoGuide] SW registration failed:', err));
+  });
+}
+
+/* ──────────────────────────────────────────────────────
+   PWA INSTALL BANNER
+   We store deferredPrompt and show the banner every single
+   session (no localStorage suppression) as requested.
+─────────────────────────────────────────────────────── */
+let deferredPrompt = null;
+const installBanner  = document.getElementById('install-banner');
+const installBtn     = document.getElementById('install-btn');
+const dismissBannerBtn = document.getElementById('dismiss-banner');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBanner.classList.add('visible');
+  // Adjust header top when banner is showing
+  document.getElementById('app-header').style.top = installBanner.offsetHeight + 'px';
+  document.getElementById('bookmarks-panel').style.top = (64 + installBanner.offsetHeight) + 'px';
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  console.log('[MycoGuide] Install outcome:', outcome);
+  deferredPrompt = null;
+  installBanner.classList.remove('visible');
+  document.getElementById('app-header').style.top = '0';
+});
+
+dismissBannerBtn.addEventListener('click', () => {
+  installBanner.classList.remove('visible');
+  document.getElementById('app-header').style.top = '0';
+});
+
+window.addEventListener('appinstalled', () => {
+  installBanner.classList.remove('visible');
+});
+
+/* ──────────────────────────────────────────────────────
+   OFFLINE DETECTION
+─────────────────────────────────────────────────────── */
+function updateOnlineStatus() {
+  document.body.classList.toggle('offline', !navigator.onLine);
+}
+window.addEventListener('online',  updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus();
+
+/* ──────────────────────────────────────────────────────
+   LOCAL STORAGE HELPERS
+   All user data (bookmarks, notes, last state, last tab)
+   is persisted to localStorage so it survives page closes.
+─────────────────────────────────────────────────────── */
+const STORE_KEYS = {
+  bookmarks : 'myco_bookmarks',
+  notes     : 'myco_notes',
+  lastState : 'myco_last_state',
+  lastTab   : 'myco_last_tab',
+};
+
+function lsGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw !== null ? JSON.parse(raw) : fallback;
+  } catch { return fallback; }
+}
+function lsSet(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+}
+
+/* ──────────────────────────────────────────────────────
+   DATA — ALL 50 STATES
+─────────────────────────────────────────────────────── */
+const STATE_DATA = {
+  "Alabama":        { region:"Southeast",   regionClass:"region-southeast",  climate:"Humid subtropical",            season:"Spring & Fall (Mar–Jun, Sep–Nov)",      substrate:"Cattle pastures, hardwood forest",          hotspots:"Rural cow pastures in central & south Alabama",         legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe cubensis","Psilocybe caerulescens","Panaeolus cyanescens","Panaeolus cinctulus"],             notes:"Warm, humid climate supports coprophilous species. P. cubensis common in cattle country; P. caerulescens rare in northern hardwood highlands." },
+  "Alaska":         { region:"Non-Contiguous", regionClass:"region-noncontig", climate:"Subarctic to temperate rainforest", season:"Summer (Jun–Sep)",                substrate:"Decaying wood, forest duff",               hotspots:"Southeast coastal rainforests, Tongass NF",             legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe baeocystis","Psilocybe cyanescens","Panaeolus cinctulus"],                                      notes:"Short but intense fruiting window after snowmelt. Coastal temperate rainforests of southeast Alaska support wood-loving species." },
+  "Arizona":        { region:"Southwest",   regionClass:"region-southwest",  climate:"Semi-arid to montane",           season:"Monsoon season (Jul–Sep)",             substrate:"Conifer humus, montane forest duff",        hotspots:"Sky Island ranges, Mogollon Rim, Santa Catalinas",      legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe aztecorum","Psilocybe hopii","Psilocybe pelliculosa","Panaeolus cinctulus","Pluteus americanus"], notes:"Fruiting almost entirely dependent on the North American Monsoon. High-elevation 'sky islands' create isolated montane habitats for P. aztecorum." },
+  "Arkansas":       { region:"South",       regionClass:"region-south",      climate:"Humid subtropical",              season:"Spring–Fall (Apr–Nov)",                substrate:"Cattle dung, hardwood debris, floodplains", hotspots:"Ouachita and Ozark foothills, river bottoms",           legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe cubensis","Psilocybe ovoideocystidiata","Panaeolus cinctulus","Gymnopilus subspectabilis"],       notes:"Southern climate supports P. cubensis in pastures; spring floods deposit wood debris ideal for P. ovoideocystidiata in river valleys." },
+  "California":     { region:"West",        regionClass:"region-northwest",  climate:"Coastal Mediterranean to temperate rainforest", season:"Fall–Winter (Oct–Mar)", substrate:"Wood chip mulch, riparian wood debris, coastal dunes", hotspots:"Bay Area parks, North Coast forests, urban mulch beds", legal:"illegal",  legalNote:"Several cities decriminalized (Oakland, SF, Santa Cruz)", species:["Psilocybe allenii","Psilocybe cyanescens","Psilocybe aztecorum","Psilocybe ovoideocystidiata","Psilocybe semilanceata","Psilocybe stuntzii"], notes:"Northern California from SF to the Oregon border hosts some of the richest wood-loving Psilocybe habitat in the world. P. allenii is especially common in Bay Area wood chips." },
+  "Colorado":       { region:"Mountain West", regionClass:"region-mountain", climate:"Semi-arid montane to alpine",    season:"Monsoon summer (Jul–Sep)",             substrate:"Conifer wood/humus, manured lawns, decaying hardwood", hotspots:"Front Range subalpine forests, El Paso County, Arkansas River basin", legal:"legal",  legalNote:"Prop 122 (2022) — personal use + licensed healing centers (21+)", species:["Psilocybe aztecorum","Panaeolus cinctulus","Pluteus americanus"], notes:"National leader in psychedelic reform. P. aztecorum adapted to high-elevation subalpine forests. 22+ licensed healing centers as of 2025. Rainfall data shows monsoon intensity directly determines harvest quality." },
+  "Connecticut":    { region:"Northeast",   regionClass:"region-northeast",  climate:"Humid continental",              season:"Spring–Fall (Apr–Nov)",                substrate:"Hardwood riparian debris, wood chips",     hotspots:"Connecticut River valley, urban parks",                 legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Psilocybe ovoideocystidiata","Psilocybe baeocystis","Panaeolus cinctulus"],           notes:"Connecticut River provides excellent riparian habitat for P. ovoideocystidiata in spring. Hardwood forests throughout support P. caerulipes." },
+  "Delaware":       { region:"Mid-Atlantic", regionClass:"region-northeast", climate:"Humid subtropical transition",  season:"Spring–Fall (Apr–Oct)",                substrate:"Riparian wood debris, manured lawns",      hotspots:"Christina River valley, Delaware Bay coastal margins",  legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe ovoideocystidiata","Panaeolus cinctulus","Gymnopilus luteus"],                                    notes:"Small state but good P. ovoideocystidiata habitat along the Christina and Brandywine river systems. Spring fruiting is most reliable." },
+  "Florida":        { region:"Southeast",   regionClass:"region-southeast",  climate:"Tropical to subtropical",        season:"Year-round (peaks Feb–May, Sep–Nov)", substrate:"Cattle and horse dung, subtropical soils",  hotspots:"Highlands & Alachua counties, central FL cattle ranches", legal:"illegal", legalNote:"Schedule I",                    species:["Psilocybe cubensis","Psilocybe tampanensis","Panaeolus cyanescens","Psilocybe bisporus","Psilocybe tropicalis"], notes:"Highest coprophilous species diversity in the US. P. cubensis fruits year-round after rains. P. tampanensis — the 'Philosopher's Stone' — was first discovered near Tampa." },
+  "Georgia":        { region:"Southeast",   regionClass:"region-southeast",  climate:"Humid subtropical",              season:"Spring & Fall",                        substrate:"Red clay soils, cattle pastures, hardwood forests", hotspots:"North Georgia hills, Atlanta suburbs, coastal plain",  legal:"illegal", legalNote:"Schedule I",                    species:["Psilocybe cubensis","Psilocybe caerulescens","Psilocybe caerulipes","Psilocybe ovoideocystidiata","Psilocybe tampanensis"], notes:"Famous for P. caerulescens (var. weilii) in red clay soils around Atlanta. The northern highlands support wood-rotting Psilocybe species." },
+  "Hawaii":         { region:"Non-Contiguous", regionClass:"region-noncontig", climate:"Tropical",                    season:"Year-round",                           substrate:"Cattle pastures, tropical forest soils",  hotspots:"Big Island pastures, Maui meadows, Oahu parks",         legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe cubensis","Panaeolus cyanescens","Psilocybe cambodginiensis","Psilocybe tropicalis"],              notes:"Tropical climate supports year-round fruiting. Panaeolus cyanescens is extremely potent and common on Big Island cattle pastures." },
+  "Idaho":          { region:"Northwest",   regionClass:"region-northwest",  climate:"Semi-arid to temperate",         season:"Spring–Fall (May–Oct)",                substrate:"Organic soils, manure, wood debris",      hotspots:"Northern panhandle forests, Snake River plain",         legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe fimetaria","Psilocybe pelliculosa","Psilocybe silvatica","Panaeolus cinctulus"],                  notes:"Northern Idaho's temperate forests and agricultural plains both support psilocybin species. P. pelliculosa common in moist forest margins." },
+  "Illinois":       { region:"Midwest",     regionClass:"region-midwest",    climate:"Humid continental",              season:"Spring–Fall (Apr–Nov)",                substrate:"Decaying hardwood, manured lawns, mulch",  hotspots:"Chicago-area parks, river forest counties, downstate river bottoms", legal:"illegal", legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Pluteus americanus","Psilocybe saupei","Panaeolus cinctulus"],                       notes:"Heartland of P. caerulipes range. Chicago's wooded river valleys and parks regularly yield sightings. P. saupei is newly documented in Midwest bottomlands." },
+  "Indiana":        { region:"Midwest",     regionClass:"region-midwest",    climate:"Humid continental",              season:"Spring–Fall (Apr–Nov)",                substrate:"Decaying hardwood, river-deposited wood chips", hotspots:"Ohio River valley, Wabash River corridors",            legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caeruleorhiza","Psilocybe ovoideocystidiata","Pluteus americanus","Psilocybe saupei"],             notes:"Ohio River valley is productive for spring wood-lovers. P. caeruleorhiza is a newly described cold-weather Midwest species." },
+  "Iowa":           { region:"Midwest",     regionClass:"region-midwest",    climate:"Humid continental",              season:"Spring–Fall (May–Oct)",                substrate:"Manured lawns, cattle fields, decaying hardwood", hotspots:"Iowa River bottoms, Des Moines metro parks",          legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caeruleorhiza","Panaeolus cinctulus","Pluteus americanus"],                                        notes:"Primarily dominated by the cosmopolitan Panaeolus cinctulus in agricultural soils. River corridors offer wood-rotting species." },
+  "Kansas":         { region:"Great Plains", regionClass:"region-plains",    climate:"Semi-arid continental",          season:"Spring & Monsoon (Apr–Jun, Jul–Sep)", substrate:"Horse pastures, manured lawns, riparian hardwood", hotspots:"Kansas River, Big Blue River, Missouri River basin",  legal:"illegal",  legalNote:"HB 2218 (2025) pending reclassification — not yet law", species:["Panaeolus cinctulus","Gymnopilus luteofolius"],                                                              notes:"Mycological dichotomy between wet east and dry west. Panaeolus cinctulus thrives in agricultural soils statewide. River basins in eastern Kansas are most productive." },
+  "Kentucky":       { region:"South",       regionClass:"region-south",      climate:"Humid subtropical",              season:"Spring–Fall (Apr–Nov)",                substrate:"Riparian hardwood, manured pastures",      hotspots:"Ohio River valley, Red River Gorge region",             legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Psilocybe ovoideocystidiata","Panaeolus cinctulus"],                                 notes:"Ohio River floodplains are ideal for spring P. ovoideocystidiata. Hardwood forests of the Bluegrass region support P. caerulipes." },
+  "Louisiana":      { region:"Southeast",   regionClass:"region-southeast",  climate:"Humid subtropical",              season:"Fall–Spring (Sep–May)",                substrate:"Cattle pastures, bayou margins",           hotspots:"Central Louisiana cattle country, Mississippi floodplain", legal:"illegal", legalNote:"Schedule I",                    species:["Psilocybe cubensis","Panaeolus cyanescens","Panaeolus cinctulus"],                                          notes:"Gulf Coast humidity supports prolific coprophilous species. P. cubensis fruits heavily after fall and spring rains across the state." },
+  "Maine":          { region:"Northeast",   regionClass:"region-northeast",  climate:"Humid continental to subarctic", season:"Summer–Fall (Jul–Oct)",                substrate:"Acidic grasslands, manured pastures",      hotspots:"Washington County coastal meadows, Aroostook County",   legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe semilanceata","Panaeolus cinctulus","Gymnopilus species"],                                         notes:"Northern New England's acidic grasslands are prime habitat for P. semilanceata (Liberty Caps). Cooler climate than other northeastern states limits diversity." },
+  "Maryland":       { region:"Mid-Atlantic", regionClass:"region-northeast", climate:"Humid subtropical",              season:"Spring–Fall (Apr–Nov)",                substrate:"Riparian wood debris, ornamental mulch",   hotspots:"Patuxent River valley, Chesapeake Bay lowlands",        legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe ovoideocystidiata","Panaeolus cinctulus","Gymnopilus junonius"],                                  notes:"Spring floods along the Patuxent and Potomac rivers deposit ideal substrate for P. ovoideocystidiata. Suburban wood chips increasingly productive." },
+  "Massachusetts":  { region:"Northeast",   regionClass:"region-northeast",  climate:"Humid continental",              season:"Spring–Fall (Apr–Nov)",                substrate:"Riparian hardwood, ornamental mulch, grasslands", hotspots:"Connecticut River valley, Cape Cod, Pioneer Valley",  legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Psilocybe ovoideocystidiata","Psilocybe semilanceata","Panaeolus cinctulus"],         notes:"Connecticut River valley is productive for multiple Psilocybe species. P. semilanceata rare in cooler, more acidic upland grasslands." },
+  "Michigan":       { region:"Midwest",     regionClass:"region-midwest",    climate:"Humid continental",              season:"Spring–Fall (May–Nov)",                substrate:"Riparian hardwood, Great Lakes shoreline debris", hotspots:"UP hardwood forests, Huron River valley, Traverse City region", legal:"illegal", legalNote:"Ann Arbor decriminalized; Schedule I statewide", species:["Psilocybe caerulipes","Psilocybe ovoideocystidiata","Panaeolus cinctulus","Pluteus americanus"],             notes:"Upper Peninsula northern forests and Great Lakes shoreline habitats support a range of species. Ann Arbor has decriminalized personal possession." },
+  "Minnesota":      { region:"Midwest",     regionClass:"region-midwest",    climate:"Humid continental",              season:"Spring–Fall (May–Oct)",                substrate:"Hardwood forest debris, manured lawns",    hotspots:"Mississippi headwaters forests, St. Croix River valley", legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Panaeolus cinctulus","Pluteus americanus"],                                           notes:"Minnesota's northern hardwood forests and river valleys provide suitable habitat for P. caerulipes. Shorter season than southern states." },
+  "Mississippi":    { region:"Southeast",   regionClass:"region-southeast",  climate:"Humid subtropical",              season:"Spring & Fall (Mar–Jun, Sep–Nov)",     substrate:"Cattle pastures, Gulf Coast lowlands",     hotspots:"Central Mississippi cattle belt, Delta region",         legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe cubensis","Panaeolus cyanescens","Panaeolus cinctulus"],                                           notes:"Long history of P. cubensis in rural cattle pastures. Gulf Coast humidity ensures consistent fruiting after rain events." },
+  "Missouri":       { region:"Midwest",     regionClass:"region-midwest",    climate:"Humid continental to subtropical", season:"Spring–Fall (Apr–Nov)",              substrate:"Deciduous forest humus, manured lawns, decaying logs", hotspots:"Ozark Plateau, St. Francois shut-ins, Missouri River basin", legal:"illegal", legalNote:"Multiple veteran-focused bills pending; not yet law", species:["Psilocybe caerulipes","Panaeolus cinctulus","Pluteus americanus","Gymnopilus junonius"],                      notes:"Missouri's Ozark shut-ins create extreme humidity microclimates ideal for moisture-loving species. Positioned at the Great Plains / Eastern Forest ecotone, giving unique mycological diversity." },
+  "Montana":        { region:"Mountain West", regionClass:"region-mountain", climate:"Semi-arid continental to alpine", season:"Summer–Fall (Jun–Oct)",               substrate:"Organic soils, manured pastures",          hotspots:"Glacier NP margins, Flathead Valley",                   legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe pelliculosa","Panaeolus cinctulus"],                                                               notes:"Short growing season limits diversity. P. pelliculosa is found in moist forest margins. Vast ranch lands support Panaeolus in horse/cattle dung." },
+  "Nebraska":       { region:"Great Plains", regionClass:"region-plains",    climate:"Semi-arid continental",          season:"Spring–Fall (Apr–Oct)",                substrate:"Manured agricultural soils, loess hills",  hotspots:"Platte River corridor, Sandhills grazing lands",        legal:"illegal",  legalNote:"Schedule I",                    species:["Panaeolus cinctulus","Pluteus species"],                                                                     notes:"Primarily a Panaeolus cinctulus state due to extensive agricultural land use. Wooded Platte River corridor offers limited wood-rotting species." },
+  "Nevada":         { region:"Southwest",   regionClass:"region-southwest",  climate:"Arid desert to montane",         season:"Monsoon season (Jul–Sep), spring",     substrate:"Manured soils, mountain meadows",          hotspots:"Ruby Mountains, Great Basin high desert",               legal:"illegal",  legalNote:"Schedule I",                    species:["Panaeolus cinctulus","Gymnopilus species"],                                                                  notes:"Arid climate severely limits species diversity. Panaeolus cinctulus in irrigated lawns and manured areas. Higher elevation ranges provide brief seasonal fruiting." },
+  "New Hampshire":  { region:"Northeast",   regionClass:"region-northeast",  climate:"Humid continental",              season:"Summer–Fall (Jul–Oct)",                substrate:"Acidic meadows, manured pastures",         hotspots:"White Mountains foothills, Merrimack Valley",           legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe semilanceata","Panaeolus cinctulus","Gymnopilus species"],                                         notes:"Cooler climate and acidic soils of the White Mountains region support P. semilanceata in upland grasslands." },
+  "New Jersey":     { region:"Mid-Atlantic", regionClass:"region-northeast", climate:"Humid subtropical",              season:"Spring–Fall (Apr–Nov)",                substrate:"Riparian wood debris, ornamental mulch",   hotspots:"Raritan River valley, Pinelands National Reserve",      legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Psilocybe ovoideocystidiata","Panaeolus cinctulus"],                                 notes:"Raritan and Delaware River floodplains are productive spring habitat for P. ovoideocystidiata. Increasing urban mulch bed sightings across the state." },
+  "New Mexico":     { region:"Southwest",   regionClass:"region-southwest",  climate:"Semi-arid to montane",           season:"Monsoon season (Jul–Sep)",             substrate:"Montane conifer humus, manured soils",     hotspots:"Jemez Mountains, Lincoln NF, high mesa forests",        legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe aztecorum","Panaeolus cinctulus","Gymnopilus species"],                                            notes:"Like Colorado and Arizona, fruiting is monsoon-dependent. P. aztecorum found in cool conifer forests above 8,000 feet." },
+  "New York":       { region:"Northeast",   regionClass:"region-northeast",  climate:"Humid continental",              season:"Spring–Fall (Apr–Nov)",                substrate:"Hardwood forest debris, riparian wood, mulch", hotspots:"Hudson Valley, Catskills, Long Island South Shore",     legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Psilocybe ovoideocystidiata","Panaeolus cinctulus","Gymnopilus luteus"],              notes:"Hudson Valley and Catskills hardwood forests productive for multiple species. Urban wood chip installations in NYC parks increasing sightings of lignicolous species." },
+  "North Carolina": { region:"Southeast",   regionClass:"region-southeast",  climate:"Humid subtropical to montane",  season:"Spring & Fall (Apr–Jun, Sep–Nov)",     substrate:"Cattle pastures, hardwood forests",        hotspots:"Piedmont cattle country, Blue Ridge floodplains",       legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe cubensis","Psilocybe caerulipes","Panaeolus cinctulus"],                                           notes:"Piedmont region supports P. cubensis in cattle pastures. Blue Ridge mountain forests provide habitat for wood-rotting species." },
+  "North Dakota":   { region:"Great Plains", regionClass:"region-plains",    climate:"Semi-arid continental",          season:"Spring–Summer (Apr–Aug)",              substrate:"Manured agricultural soils",               hotspots:"Red River valley, Missouri River breaks",               legal:"illegal",  legalNote:"Schedule I",                    species:["Panaeolus cinctulus","Pluteus species"],                                                                     notes:"Harsh climate and limited tree cover make this one of the lower-diversity states. Panaeolus cinctulus persists in agricultural settings." },
+  "Ohio":           { region:"Midwest",     regionClass:"region-midwest",    climate:"Humid continental",              season:"Spring–Fall (Apr–Nov)",                substrate:"Ohio River floodplain debris, hardwood logs", hotspots:"Allegheny and Warren counties, Ohio River valley",     legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Psilocybe ovoideocystidiata","Panaeolus cinctulus"],                                 notes:"Ohio River valley is one of the most productive P. ovoideocystidiata corridors in eastern North America. Spring fruiting follows snowmelt and early rains." },
+  "Oklahoma":       { region:"South",       regionClass:"region-south",      climate:"Humid subtropical to semi-arid", season:"Spring & Fall (Mar–Jun, Sep–Nov)",     substrate:"Cattle pastures, eastern hardwood forest", hotspots:"Eastern Oklahoma cattle belt, Ouachita NF margins",     legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe cubensis","Panaeolus cinctulus","Pluteus species"],                                                notes:"Eastern Oklahoma's cattle country supports P. cubensis after warm rains. Western drylands are limiting. Oklahoma sits at the southern Great Plains margin." },
+  "Oregon":         { region:"Northwest",   regionClass:"region-northwest",  climate:"Coastal temperate rainforest to continental", season:"Fall–Spring (Sep–Apr)",   substrate:"Wood chips, coastal dune grass, riparian debris", hotspots:"Portland metro mulch, Coast Range, Willamette Valley", legal:"legal",  legalNote:"Measure 109 (2020) — licensed therapeutic psilocybin service centers", species:["Psilocybe azurescens","Psilocybe cyanescens","Psilocybe semilanceata","Psilocybe stuntzii","Psilocybe ovoideocystidiata"], notes:"First US state to legalize therapeutic psilocybin. Coastal dunes are native habitat for the world's most potent species, P. azurescens. Portland urban wood chips produce massive Wavy Cap (P. cyanescens) fruitings each autumn." },
+  "Pennsylvania":   { region:"Mid-Atlantic", regionClass:"region-northeast", climate:"Humid continental",              season:"Spring–Fall (Apr–Nov)",                substrate:"Ohio/Allegheny river floodplains, hardwood logs", hotspots:"Allegheny and Warren counties, Susquehanna River valley", legal:"illegal", legalNote:"Schedule I",                   species:["Psilocybe caerulipes","Psilocybe ovoideocystidiata","Panaeolus cinctulus","Pluteus americanus"],             notes:"Heart of the P. ovoideocystidiata range along the Ohio River corridor. Western Pennsylvania's river valleys some of the most documented sites in North America." },
+  "Rhode Island":   { region:"Northeast",   regionClass:"region-northeast",  climate:"Humid continental",              season:"Spring–Fall (May–Oct)",                substrate:"Hardwood forest debris, manured soils",    hotspots:"Blackstone River valley, Narragansett Bay margins",     legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Panaeolus cinctulus"],                                                                notes:"Smallest state, limited but present mycological activity. P. caerulipes found in hardwood floodplain debris near Blackstone River." },
+  "South Carolina": { region:"Southeast",   regionClass:"region-southeast",  climate:"Humid subtropical",              season:"Spring & Fall",                        substrate:"Cattle pastures, coastal plain soils",     hotspots:"Upstate cattle country, Lowcountry coastal plain",      legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe cubensis","Psilocybe caerulipes","Panaeolus cinctulus"],                                           notes:"P. cubensis in piedmont cattle pastures. Coastal plain forests support P. caerulipes on decaying hardwood. Warm and humid for much of the year." },
+  "South Dakota":   { region:"Great Plains", regionClass:"region-plains",    climate:"Semi-arid continental",          season:"Spring–Summer (Apr–Aug)",              substrate:"Agricultural soils, Black Hills forest",   hotspots:"Black Hills forest margins, Missouri River valley",     legal:"illegal",  legalNote:"Schedule I",                    species:["Panaeolus cinctulus","Pluteus species"],                                                                     notes:"Black Hills provides some woody habitat and Panaeolus cinctulus persists in manured soils statewide. Overall low diversity due to dry plains climate." },
+  "Tennessee":      { region:"South",       regionClass:"region-south",      climate:"Humid subtropical",              season:"Spring–Fall (Apr–Nov)",                substrate:"Hardwood forest debris, cattle pastures",  hotspots:"Tennessee River valley, Great Smoky Mts. foothills",    legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Psilocybe cubensis","Panaeolus cinctulus"],                                           notes:"Great Smoky Mountains region provides moist hardwood forests for P. caerulipes. Central basin cattle lands support P. cubensis." },
+  "Texas":          { region:"South",       regionClass:"region-south",      climate:"Subtropical to semi-arid",       season:"Spring & Fall (Feb–May, Sep–Nov)",     substrate:"Cattle and horse dung, subtropical soils", hotspots:"East Texas cattle counties (Rusk, DeWitt, Gonzales)",   legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe cubensis","Panaeolus cyanescens","Panaeolus cinctulus","Psilocybe caerulescens"],                  notes:"East Texas cattle country is among the most prolific P. cubensis regions in the US. The humid Gulf Coast influence extends the fruiting season well into spring and fall." },
+  "Utah":           { region:"Mountain West", regionClass:"region-mountain", climate:"Semi-arid to montane",           season:"Monsoon season (Jul–Sep)",             substrate:"Manured soils, mountain meadows",          hotspots:"Wasatch Front, Uinta Mountains, San Rafael Swell margins", legal:"illegal", legalNote:"Schedule I",                   species:["Panaeolus cinctulus","Gymnopilus species"],                                                                  notes:"Arid climate limits diversity. Higher Wasatch and Uinta ranges receive enough moisture for brief summer fruiting. Panaeolus cinctulus persists in irrigated suburban lawns." },
+  "Vermont":        { region:"Northeast",   regionClass:"region-northeast",  climate:"Humid continental",              season:"Summer–Fall (Jun–Oct)",                substrate:"Hardwood/mixed forest debris, meadows",   hotspots:"Connecticut River valley, Green Mountains foothills",   legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Panaeolus cinctulus"],                                                                notes:"Vermont's hardwood forests and river valleys support P. caerulipes. Shorter growing season than Mid-Atlantic states. Cooler and wetter conditions favor wood-rotting species." },
+  "Virginia":       { region:"Mid-Atlantic", regionClass:"region-northeast", climate:"Humid subtropical",              season:"Spring–Fall (Apr–Nov)",                substrate:"Riparian wood debris, ornamental mulch",   hotspots:"James River valley, Shenandoah Valley, Blue Ridge foothills", legal:"illegal", legalNote:"Schedule I",                  species:["Psilocybe caerulipes","Psilocybe ovoideocystidiata","Panaeolus cinctulus"],                                 notes:"Shenandoah and Blue Ridge river corridors productive for spring wood-lovers. P. ovoideocystidiata fruiting follows Potomac and James River spring floods." },
+  "Washington":     { region:"Northwest",   regionClass:"region-northwest",  climate:"Coastal temperate rainforest to semi-arid", season:"Fall–Spring (Sep–Apr)",     substrate:"Wood chip mulch, coastal forest, pastures", hotspots:"Puget Sound urban mulch, Olympic Peninsula, Columbia River gorge", legal:"illegal", legalNote:"Schedule I",                   species:["Psilocybe azurescens","Psilocybe cyanescens","Psilocybe pelliculosa","Psilocybe semilanceata","Psilocybe stuntzii","Psilocybe baeocystis"], notes:"Washington hosts the highest density of potent wood-loving species in the US. King County and Puget Sound region documented for massive P. cyanescens (Wavy Cap) fruitings in urban mulch. P. azurescens found near the Columbia River mouth." },
+  "West Virginia":  { region:"Mid-Atlantic", regionClass:"region-northeast", climate:"Humid subtropical to continental", season:"Spring–Fall (Apr–Nov)",             substrate:"Ohio/Kanawha river floodplains, hardwood logs", hotspots:"New River Gorge, Kanawha River valley",             legal:"illegal",  legalNote:"Schedule I",                    species:["Psilocybe caerulipes","Psilocybe ovoideocystidiata","Panaeolus cinctulus"],                                 notes:"New River Gorge and Kanawha valley provide abundant decaying hardwood substrate. Spring is peak season following snowmelt and rains." },
+  "Wisconsin":      { region:"Midwest",     regionClass:"region-midwest",    climate:"Humid continental",              season:"Spring–Fall (Apr–Nov)",                substrate:"Hardwood forest, Great Lakes shoreline debris", hotspots:"Mississippi River bluffs, Door Peninsula, Driftless Area", legal:"illegal", legalNote:"Schedule I",                  species:["Psilocybe caerulipes","Panaeolus cinctulus","Pluteus americanus","Conocybula smithii"],                      notes:"Mississippi River bluffs and northern hardwood forests support P. caerulipes. The Driftless Area's unique topography creates productive moist-corridor habitats." },
+  "Wyoming":        { region:"Mountain West", regionClass:"region-mountain", climate:"Semi-arid to alpine",             season:"Monsoon summer (Jul–Sep)",             substrate:"Organic mountain soils, manured ranch lands", hotspots:"Bighorn Mountains, Yellowstone margins, Laramie basin", legal:"illegal", legalNote:"Schedule I",                   species:["Psilocybe pelliculosa","Panaeolus cinctulus"],                                                               notes:"Short growing season and arid climate limit species diversity. P. pelliculosa found in moist montane forest margins. Panaeolus cinctulus widespread on ranch lands." }
+};
+
+/* ──────────────────────────────────────────────────────
+   DATA — SPECIES LIBRARY
+─────────────────────────────────────────────────────── */
+const SPECIES_DATA = [
+  { name:"Psilocybe azurescens",     genus:"Psilocybe", potency:"Very High", psilocybinPct:"1.78–2.00",  psilocinPct:"0.38", substrate:"Lignicolous", subClass:"badge-wood",  season:"Oct–Jan", climate:"Cool coastal temperate", bluing:true,  sporeColor:"Dark purple-brown", states:["Oregon","Washington","California"],                                                                     desc:"The most potent psilocybin mushroom in North America. A native of the Pacific Northwest coastal dunes, it has a broad, wavy caramel cap and produces extraordinary concentrations of psilocybin. The wood-loving mycelium is whitish and can form dense mats in dune grasses. Discovered and named by Paul Stamets and Jochen Gartz in 1996.", lookalikes:["Galerina marginata"] },
+  { name:"Psilocybe cyanescens",     genus:"Psilocybe", potency:"High",      psilocybinPct:"0.85–1.15",  psilocinPct:"0.36", substrate:"Lignicolous", subClass:"badge-wood",  season:"Oct–Mar", climate:"Cool, moist, temperate", bluing:true,  sporeColor:"Dark purple-brown", states:["Washington","Oregon","California","Alaska"],                                                             desc:"Known as the 'Wavy Cap' for its distinctively undulating cap margin when mature. Originally native to the Pacific Northwest, it has spread globally by following the human use of wood chip mulch in urban landscaping. One of the most potent of the wood-lovers. Fruiting bodies often appear in massive clusters in autumn.", lookalikes:["Galerina marginata"] },
+  { name:"Psilocybe semilanceata",   genus:"Psilocybe", potency:"High",      psilocybinPct:"0.98–1.12",  psilocinPct:"0.02", substrate:"Graminolous", subClass:"badge-grass", season:"Aug–Nov", climate:"Wet, cool, temperate",   bluing:true,  sporeColor:"Dark purple-brown", states:["Oregon","Washington","California","Maine","New Hampshire","Massachusetts","Vermont"],            desc:"The 'Liberty Cap' — one of the most iconic and globally distributed psilocybin species. The sharply conical cap with an acute umbo resembles a Phrygian liberty cap. Found in grassy meadows and hillsides, especially near grazing animals, though it does not grow directly on dung. Very high psilocybin content relative to its small size.", lookalikes:["Conocybe filaris","Galerina marginata"] },
+  { name:"Psilocybe cubensis",       genus:"Psilocybe", potency:"Moderate",  psilocybinPct:"0.63",       psilocinPct:"0.60", substrate:"Coprophilous", subClass:"badge-dung",  season:"Year-round", climate:"Tropical/subtropical humid", bluing:true, sporeColor:"Dark purple-brown", states:["Florida","Texas","Georgia","Alabama","Mississippi","Louisiana","Hawaii","South Carolina","North Carolina","Tennessee","Oklahoma","Arkansas"],  desc:"The 'Golden Teacher' or 'Gold Cap' — the most widely cultivated and studied psilocybin mushroom in the world. It has a broad golden-brown cap, a robust stem with a persistent ring, and grows directly on herbivore dung. More moderate but highly consistent alkaloid levels make it the primary species in clinical research and cultivation.", lookalikes:["Galerina marginata","Pholiota species"] },
+  { name:"Panaeolus cyanescens",     genus:"Panaeolus", potency:"High",      psilocybinPct:"0.15–0.60",  psilocinPct:"0.25–0.50", substrate:"Coprophilous", subClass:"badge-dung", season:"Year-round", climate:"Tropical/subtropical", bluing:true, sporeColor:"Jet black", states:["Hawaii","Florida","Texas","Louisiana","Mississippi","Alabama"],                                  desc:"The 'Blue Meanie' — despite its modest appearance (pale, small, nondescript), it contains very high psilocin concentrations relative to its weight. Native to tropical and subtropical zones, it colonizes cattle and horse manure prolifically. Often more potent per gram than P. cubensis when fresh.", lookalikes:["Panaeolus antillarum","Panaeolus papilionaceus"] },
+  { name:"Psilocybe ovoideocystidiata", genus:"Psilocybe", potency:"Moderate", psilocybinPct:"0.25–0.60", psilocinPct:"0.16", substrate:"Lignicolous", subClass:"badge-wood", season:"Mar–Jun", climate:"Temperate, riparian",   bluing:true,  sporeColor:"Dark purple-brown", states:["Pennsylvania","Ohio","Indiana","West Virginia","Virginia","Maryland","New Jersey","Connecticut","New York","Massachusetts","Michigan","Kentucky","Arkansas"], desc:"A relatively recently described species (2003) that has been expanding its documented range. Found in riparian floodplain deposits of wood and bark debris, typically appearing in spring. One of the most widespread wood-loving Psilocybe in the eastern US. The name refers to its distinctive 'egg-shaped' cystidia.", lookalikes:["Galerina marginata"] },
+  { name:"Psilocybe caerulipes",     genus:"Psilocybe", potency:"Low-Moderate", psilocybinPct:"0.02–0.20", psilocinPct:"0.01", substrate:"Lignicolous", subClass:"badge-wood", season:"May–Oct", climate:"Humid continental, hardwood forest", bluing:true, sporeColor:"Purplish-brown", states:["Illinois","Ohio","Pennsylvania","Indiana","Michigan","Wisconsin","Minnesota","Tennessee","North Carolina","Virginia","West Virginia","New York","New Jersey","Connecticut","Massachusetts","Vermont","Kentucky","Iowa","Missouri","South Carolina","Maryland","Rhode Island","Georgia"], desc:"The 'Blue-Foot' — the most widely distributed eastern North American Psilocybe. Found on decaying hardwood (especially alder, beech, and maple) in humid forest environments and river corridors. Lower potency than western species, but notable for its vast distribution across the eastern half of the country.", lookalikes:["Galerina marginata"] },
+  { name:"Psilocybe aztecorum",      genus:"Psilocybe", potency:"Moderate",  psilocybinPct:"0.30–0.60",  psilocinPct:"0.05", substrate:"Lignicolous", subClass:"badge-wood",  season:"Jul–Sep", climate:"Cool montane, 8,000+ ft", bluing:true, sporeColor:"Dark purple-brown",  states:["Colorado","Arizona","New Mexico"],                                                                  desc:"A high-elevation specialist found in the subalpine forests of the Rocky Mountains and the Mexican highlands. Grows on decaying conifer wood and humus above 8,000 feet. The species has deep historical roots — it was used ceremonially by the Aztecs and described in early colonial botanical records.", lookalikes:["Galerina marginata"] },
+  { name:"Psilocybe tampanensis",    genus:"Psilocybe", potency:"Moderate",  psilocybinPct:"0.68",       psilocinPct:"0.32", substrate:"Sandy soils",  subClass:"badge-grass", season:"Oct–Dec", climate:"Subtropical sandy soils", bluing:true, sporeColor:"Dark purple-brown",  states:["Florida","Georgia"],                                                                                   desc:"The 'Philosopher's Stone' — discovered only once in the wild near Tampa, Florida in 1977. Notable for producing sclerotia (hardened mycelial masses called 'magic truffles') rich in psilocybin. Wild specimens are extremely rare, though the species is widely cultivated for its sclerotia in countries where truffles are legal.", lookalikes:["Inocybe species"] },
+  { name:"Panaeolus cinctulus",      genus:"Panaeolus", potency:"Low",       psilocybinPct:"0.02–0.20",  psilocinPct:"0.01", substrate:"Coprophilous", subClass:"badge-dung",  season:"Year-round", climate:"Cosmopolitan, any temperate", bluing:false, sporeColor:"Jet black", states:["All 50 states"],                                                                              desc:"The 'Banded Mottlegill' — the most cosmopolitan and widely distributed psilocybin species in the world. Found on horse and cattle manure, compost heaps, and rich garden soil across all 50 states. Low potency but historically significant as a 'background' psychedelic. Its jet-black spore print and banded gill pattern are key identifiers.", lookalikes:["Panaeolus papilionaceus","Agaricus xanthodermus"] },
+  { name:"Gymnopilus luteofolius",   genus:"Gymnopilus", potency:"Low-Moderate", psilocybinPct:"0.10–0.40", psilocinPct:"Trace", substrate:"Lignicolous", subClass:"badge-wood", season:"Jul–Nov", climate:"Temperate hardwood forest", bluing:false, sporeColor:"Rusty orange-brown", states:["Kansas","Missouri","Oklahoma","Illinois","Indiana"],                                     desc:"The 'Yellow-Gilled Gymnopilus' — a large, scaly, reddish-brown mushroom growing in clusters on decaying hardwood. Found in wooded river basins of the Midwest. Bitter taste due to gymnopilins. Psychoactive potency is variable and sometimes considered weak, but notable for its blue-green bruising reaction.", lookalikes:["Pholiota species"] },
+  { name:"Pluteus americanus",       genus:"Pluteus",   potency:"Low",       psilocybinPct:"0.10–0.20",  psilocinPct:"Trace", substrate:"Lignicolous", subClass:"badge-wood",  season:"Jun–Oct", climate:"Any temperate, hardwood logs", bluing:true, sporeColor:"Pink", states:["Colorado","Arizona","Illinois","Indiana","Iowa","Wisconsin","Michigan","Minnesota","Missouri","Pennsylvania","New York","North Carolina","Ohio","Maryland","Arkansas"],  desc:"An unusual psilocybin-containing species in the family Pluteaceae (unrelated to Psilocybe). Grows solitary on decaying hardwood logs and stumps. Identified by its distinctive free pink gills and pink spore print, unlike the dark spore print of Psilocybe. Often overlooked due to its common appearance.", lookalikes:["Pluteus cervinus (harmless)","Entoloma species"] },
+  { name:"Psilocybe baeocystis",     genus:"Psilocybe", potency:"High",      psilocybinPct:"0.85–1.10",  psilocinPct:"0.59", substrate:"Lignicolous", subClass:"badge-wood",  season:"Sep–Feb", climate:"Cool, coastal temperate", bluing:true, sporeColor:"Dark purple-brown",  states:["Washington","Oregon","California","Alaska","Connecticut"],                                       desc:"The 'Bottle Cap' or 'Knobby Tops' — named for its bump-shaped cap. A potent Pacific Northwest wood-lover that grows on wood chips, peat, conifer needles, and lawn thatch. One of the first Psilocybe species to be chemically analyzed in the 1960s by Albert Hofmann. High baeocystin content alongside psilocybin.", lookalikes:["Galerina marginata"] },
+  { name:"Psilocybe allenii",        genus:"Psilocybe", potency:"Moderate-High", psilocybinPct:"0.25–0.85", psilocinPct:"0.10", substrate:"Lignicolous", subClass:"badge-wood", season:"Oct–Feb", climate:"Mild coastal temperate", bluing:true, sporeColor:"Dark purple-brown", states:["California","Oregon"],                                                                        desc:"A recently described (2012) species found in urban and suburban wood chip beds from San Francisco to the Pacific Northwest. Its taxonomy was only formally resolved recently, having been confused with P. cyanescens and P. ovoideocystidiata. Likely very common in California's Bay Area but frequently misidentified.", lookalikes:["Galerina marginata","Pholiota alnicola"] },
+];
+
+/* ──────────────────────────────────────────────────────
+   DATA — LOOKALIKES (Safety)
+─────────────────────────────────────────────────────── */
+const LOOKALIKES = [
+  { name:"Galerina marginata", nickname:"Funeral Bell", danger:"DEADLY — Liver failure", desc:"The most significant danger in psilocybin mushroom foraging. Contains alpha-amanitin amatoxins. Grows on decaying wood — the exact same substrate and habitat as P. cyanescens, P. caerulipes, and P. ovoideocystidiata. Even a few caps can cause irreversible liver failure within a week.", distinguish:["Has a rusty-brown to orange-brown spore print (not purple-black)","Ring often faint or absent in age","Cap lacks separable gelatinous pellicle","Does NOT bruise blue","Smaller and more fragile than most Psilocybe"] },
+  { name:"Amanita virosa complex", nickname:"Destroying Angel", danger:"DEADLY — Organ failure", desc:"Some of the most lethal mushrooms on Earth. Contains the highest concentrations of amatoxins. All-white appearance — can be confused with light-colored Panaeolus species in the button stage. Classic 'delayed toxidrome' with a false recovery period before catastrophic kidney/liver failure.", distinguish:["Always pure white — cap, gills, stem, all white","Has a cup (volva) at the base in the soil","White spore print (not purple-black)","No blue bruising reaction","Prominent skirt-like ring on stem"] },
+  { name:"Conocybe filaris", nickname:"Deadly Conocybe", danger:"DEADLY — Amatoxins", desc:"A small brown mushroom found in lawns and grassy areas — direct look-alike for P. semilanceata (Liberty Cap). Contains the same amatoxins as Amanita. Often overlooked because it looks unremarkable.", distinguish:["Cinnamon-brown to rusty spore print (not purple-black)","Cap lacks the gelatinous pellicle of Psilocybe","Does not bruise blue","Stipe is fragile and hollow","Ring, when present, quickly vanishes"] },
+  { name:"Amanita muscaria", nickname:"Fly Agaric", danger:"TOXIC — Neurotoxic delirium", desc:"The iconic red-and-white spotted mushroom. Contains ibotenic acid and muscimol, which cause delirium, sedation, and nausea — very different from psilocybin. Not typically fatal in small doses but can cause convulsions and coma in large doses.", distinguish:["Distinctive red (or orange/yellow) cap with white warts","White gills and white spore print","Volva (cup) at base","No blue bruising","Completely different appearance from Psilocybe"] },
+  { name:"Gyromitra species", nickname:"False Morels", danger:"TOXIC — Gyromitrin / MMH", desc:"Brain-shaped, wrinkled caps sometimes confused with certain Gymnopilus species in early stage. Contains gyromitrin, which metabolizes into monomethylhydrazine (rocket fuel component), causing severe neurological and gastrointestinal toxicity.", distinguish:["Distinctive saddle-shaped or brain-like (not convex/conical) cap","Cap is not hygrophanous","No blue bruising","Spore print not purple-black","Different season — often spring rather than fall"] },
+  { name:"Inocybe & Clitocybe species", nickname:"Muscarine Mushrooms", danger:"TOXIC — Muscarine", desc:"Several Inocybe and Clitocybe species contain muscarine, which overstimulates the parasympathetic nervous system (SLUDS syndrome: salivation, lacrimation, urination, defecation, sweating). Can be confused with small Panaeolus species.", distinguish:["Brown fibrous cap (Inocybe) or funnel-shaped white cap (Clitocybe)","Spore prints are dull brown (Inocybe) or white (Clitocybe)","Do not bruise blue","Gills do not darken to near-black at maturity","Typically have a mealy or earthy smell, not musty"] },
+];
+
+/* ──────────────────────────────────────────────────────
+   DATA — ID CHECKLIST
+─────────────────────────────────────────────────────── */
+const ID_CHECKLIST = [
+  { ok:true,  text:"Spore print is dark purple-brown to black. Orange, rust, white, or pink prints indicate a different (potentially deadly) species." },
+  { ok:true,  text:"Cap has a separable, peelable gelatinous pellicle when fresh and moist — a key Psilocybe characteristic." },
+  { ok:true,  text:"Gills transition from pale grey-brown when young to deep purplish-black as spores mature." },
+  { ok:true,  text:"Blue bruising appears on the stem, cap flesh, or gills when handled or cut — caused by oxidation of psilocin. Absence doesn't rule out all species but presence is a strong positive indicator." },
+  { ok:true,  text:"Habitat matches the expected substrate: wood debris for lignicolous species, dung for coprophilous species. A 'dung mushroom' found on wood chips is a red flag." },
+  { ok:false, text:"Never rely solely on blue bruising — some toxic species (like Gyroporus cyanescens) also bruise blue, and some psilocybin species bruise weakly." },
+  { ok:false, text:"Never rely solely on digital photographs or apps. AI image identification has caused documented poisonings. Always obtain a physical spore print." },
+  { ok:false, text:"Never consume a specimen that has any gills attached to a cup (volva) at the base — this is a hallmark of Amanita, the Destroying Angel." },
+  { ok:true,  text:"Have a second, expert opinion. Consult a certified mycologist or your local mycological society before consuming any wild mushroom." },
+];
+
+/* ──────────────────────────────────────────────────────
+   DATA — CLINICAL RESEARCH
+─────────────────────────────────────────────────────── */
+const CLINICAL_DATA = [
+  { icon:"🧠", title:"Mechanism of Action", body:"Psilocybin is a prodrug metabolized to psilocin by alkaline phosphatase. Psilocin is a serotonin 5-HT₂A receptor agonist structurally analogous to serotonin. Activation of 5-HT₂A receptors in the prefrontal cortex increases neurological entropy, temporarily disrupting the Default Mode Network (DMN) — the brain's 'resting state' associated with rumination and rigid self-referential thinking." },
+  { icon:"💊", title:"Treatment-Resistant Depression", body:"Johns Hopkins and NYU studies have demonstrated rapid, sustained improvement in patients who have failed multiple SSRI treatments. Unlike daily antidepressants, psilocybin therapy typically requires only 1–2 sessions, with effects lasting weeks to months. FDA has granted it 'Breakthrough Therapy' designation." },
+  { icon:"🎗", title:"End-of-Life Anxiety", body:"Landmark studies at NYU and Johns Hopkins found that a single high-dose psilocybin session dramatically reduced death anxiety and improved quality of life in cancer patients. Effects were sustained at 6-month follow-up in over 80% of participants, with many describing the experience as among the most meaningful of their lives." },
+  { icon:"🔄", title:"Addiction & OCD", body:"Promising early results for tobacco cessation (80% abstinence at 6 months in Johns Hopkins pilot), alcohol use disorder, and OCD. Psilocybin appears to reduce the rigid cognitive loops characteristic of addictive and obsessive-compulsive behavior by temporarily 'loosening' fixed thought patterns." },
+  { icon:"🌿", title:"Colorado: Healing Centers", body:"Colorado's Proposition 122 (2022) created a regulated 'healing center' model with three phases: preparation, the medicine session, and integration. As of 2025, Colorado has licensed 22+ healing centers and 100+ professional handlers. It is the most advanced state regulatory framework in the US." },
+  { icon:"⚖", title:"Oregon: Therapeutic Services", body:"Oregon's Measure 109 (2020) established the first US psilocybin therapy legal framework, creating licensed 'psilocybin service centers' supervised by licensed facilitators. Oregon's program emphasizes safety, set, and setting — the three key variables for positive therapeutic outcomes." },
+  { icon:"🪖", title:"Veterans & PTSD", body:"A growing bipartisan movement supports psilocybin access for veterans with PTSD. Several states including Missouri, Kansas, Texas, and Colorado have introduced veteran-focused legislation. MAPS and VA-affiliated researchers are conducting ongoing trials." },
+  { icon:"🔬", title:"Neuroplasticity & Synaptogenesis", body:"Preclinical research at Yale and other institutions suggests psilocybin promotes dendritic spine growth and synaptogenesis in the prefrontal cortex — physical changes to brain structure that may underlie its therapeutic effects. This 'neural plasticity' model offers a biological explanation for how a single session can produce lasting mood changes." },
+];
+
+/* ──────────────────────────────────────────────────────
+   APPLICATION STATE
+─────────────────────────────────────────────────────── */
+let currentState     = lsGet(STORE_KEYS.lastState, '');
+let bookmarks        = lsGet(STORE_KEYS.bookmarks, []);
+let notes            = lsGet(STORE_KEYS.notes, {});
+let activeTab        = lsGet(STORE_KEYS.lastTab, 'explorer');
+let notesTimer       = null;
+
+/* ──────────────────────────────────────────────────────
+   NAVIGATION
+─────────────────────────────────────────────────────── */
+function switchTab(tabId) {
+  activeTab = tabId;
+  lsSet(STORE_KEYS.lastTab, tabId);
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tabId}`));
+}
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+/* ──────────────────────────────────────────────────────
+   BOOKMARKS
+─────────────────────────────────────────────────────── */
+function saveBookmarks() {
+  lsSet(STORE_KEYS.bookmarks, bookmarks);
+  updateBookmarkUI();
+}
+
+function isBookmarked(state) { return bookmarks.includes(state); }
+
+function toggleBookmark(state) {
+  if (isBookmarked(state)) {
+    bookmarks = bookmarks.filter(s => s !== state);
+  } else {
+    bookmarks.push(state);
+  }
+  saveBookmarks();
+  updateBookmarkBtn(state);
+}
+
+function updateBookmarkBtn(state) {
+  const btn = document.getElementById('bookmark-btn');
+  if (!btn) return;
+  if (isBookmarked(state)) {
+    btn.textContent = '★ Saved';
+    btn.classList.add('bookmarked');
+  } else {
+    btn.textContent = '☆ Save State';
+    btn.classList.remove('bookmarked');
+  }
+}
+
+function updateBookmarkUI() {
+  const countLabel = document.getElementById('saved-count-label');
+  countLabel.textContent = `${bookmarks.length} saved`;
+  renderBookmarksList();
+}
+
+function renderBookmarksList() {
+  const list  = document.getElementById('bookmarks-list');
+  const empty = document.getElementById('bookmarks-empty');
+  list.innerHTML = '';
+  if (bookmarks.length === 0) { empty.style.display='block'; return; }
+  empty.style.display = 'none';
+  bookmarks.forEach(state => {
+    const item = document.createElement('div');
+    item.className = 'bookmark-item';
+    item.innerHTML = `<span class="bookmark-name">${state}</span><span class="bookmark-remove" title="Remove">×</span>`;
+    item.querySelector('.bookmark-name').addEventListener('click', () => {
+      document.getElementById('bookmarks-panel').classList.remove('open');
+      switchTab('explorer');
+      setTimeout(() => loadState(state), 50);
+    });
+    item.querySelector('.bookmark-remove').addEventListener('click', (e) => {
+      e.stopPropagation();
+      bookmarks = bookmarks.filter(s => s !== state);
+      saveBookmarks();
+      if (state === currentState) updateBookmarkBtn(state);
+    });
+    list.appendChild(item);
+  });
+}
+
+document.getElementById('bookmarks-toggle').addEventListener('click', () => {
+  document.getElementById('bookmarks-panel').classList.toggle('open');
+});
+document.getElementById('close-bookmarks').addEventListener('click', () => {
+  document.getElementById('bookmarks-panel').classList.remove('open');
+});
+
+/* ──────────────────────────────────────────────────────
+   NOTES — auto-save with debounce
+─────────────────────────────────────────────────────── */
+document.getElementById('state-notes-input').addEventListener('input', function() {
+  if (!currentState) return;
+  notes[currentState] = this.value;
+  clearTimeout(notesTimer);
+  notesTimer = setTimeout(() => {
+    lsSet(STORE_KEYS.notes, notes);
+    const msg = document.getElementById('notes-saved-msg');
+    msg.classList.add('show');
+    setTimeout(() => msg.classList.remove('show'), 2000);
+  }, 600);
+});
+
+/* ──────────────────────────────────────────────────────
+   STATE EXPLORER
+─────────────────────────────────────────────────────── */
+// Populate dropdown
+const stateSelect = document.getElementById('state-select');
+Object.keys(STATE_DATA).sort().forEach(name => {
+  const opt = document.createElement('option');
+  opt.value = name;
+  opt.textContent = name;
+  stateSelect.appendChild(opt);
+});
+
+function getPotencyBadge(species) {
+  const s = SPECIES_DATA.find(x => x.name === species);
+  if (!s) return '<span class="badge" style="background:var(--card);border-color:var(--border);color:var(--text-dim);">—</span>';
+  const map = { "Very High":"badge-potency-vhigh","High":"badge-potency-high","Moderate":"badge-potency-mod","Moderate-High":"badge-potency-high","Low":"badge-potency-low","Low-Moderate":"badge-potency-low" };
+  const cls = map[s.potency] || "badge-potency-low";
+  return `<span class="badge ${cls}">${s.potency}</span>`;
+}
+
+function loadState(stateName) {
+  const d = STATE_DATA[stateName];
+  if (!d) return;
+  currentState = stateName;
+  lsSet(STORE_KEYS.lastState, stateName);
+  document.getElementById('state-select').value = stateName;
+  document.getElementById('state-placeholder').style.display = 'none';
+  const display = document.getElementById('state-display');
+  display.style.display = 'block';
+
+  // Region color strip
+  document.getElementById('state-region-strip').className = `region-strip ${d.regionClass}`;
+  document.getElementById('state-name-display').textContent = stateName;
+  document.getElementById('state-region-display').textContent = `${d.region} · ${d.climate}`;
+
+  // Legal badge
+  const legalBadge = document.getElementById('state-legal-badge');
+  const legalMap = { legal:'badge-legal', illegal:'badge-illegal', partial:'badge-partial' };
+  legalBadge.className = `badge ${legalMap[d.legal] || 'badge-illegal'}`;
+  const legalText = { legal:'✓ Legal / Regulated', illegal:'✗ Illegal / Schedule I', partial:'⚠ Partially Decriminalized' };
+  legalBadge.textContent = legalText[d.legal] || 'Illegal';
+  legalBadge.title = d.legalNote;
+
+  document.getElementById('state-climate').textContent   = d.climate;
+  document.getElementById('state-season').textContent    = d.season;
+  document.getElementById('state-substrate').textContent = d.substrate;
+  document.getElementById('state-hotspots').textContent  = d.hotspots;
+  document.getElementById('state-notes-display').textContent = d.legalNote;
+
+  // Notes
+  document.getElementById('state-notes-input').value = notes[stateName] || '';
+
+  // Bookmark btn
+  updateBookmarkBtn(stateName);
+  document.getElementById('bookmark-btn').onclick = () => toggleBookmark(stateName);
+
+  // Species list
+  const speciesList = document.getElementById('state-species-list');
+  speciesList.innerHTML = '';
+  d.species.forEach(sp => {
+    const spData = SPECIES_DATA.find(x => x.name === sp);
+    const item = document.createElement('div');
+    item.className = 'species-item';
+    item.innerHTML = `
+      <span class="species-name">${sp}</span>
+      <div class="species-item-badges">
+        ${spData ? `<span class="badge ${spData.subClass}">${spData.substrate}</span>` : ''}
+        ${getPotencyBadge(sp)}
+      </div>
+    `;
+    if (spData) {
+      item.addEventListener('click', () => openSpeciesModal(spData));
+      item.style.cursor = 'pointer';
+    }
+    speciesList.appendChild(item);
+  });
+
+  display.classList.remove('fade-in');
+  void display.offsetWidth;
+  display.classList.add('fade-in');
+}
+
+stateSelect.addEventListener('change', e => { if (e.target.value) loadState(e.target.value); });
+
+document.getElementById('random-state-btn').addEventListener('click', () => {
+  const states = Object.keys(STATE_DATA);
+  loadState(states[Math.floor(Math.random() * states.length)]);
+  switchTab('explorer');
+});
+
+/* ──────────────────────────────────────────────────────
+   SPECIES LIBRARY
+─────────────────────────────────────────────────────── */
+function potencyBarColor(p) {
+  const map = { "Very High":"#ff8080","High":"#ffb060","Moderate":"#f0b429","Moderate-High":"#ffb060","Low-Moderate":"#8adc8a","Low":"#5eef8a" };
+  return map[p] || '#5eef8a';
+}
+function potencyBarWidth(pctStr) {
+  // Max known is ~2.0% so normalise to 2.0
+  const num = parseFloat(pctStr.split('–')[1] || pctStr) || 0;
+  return Math.min(100, (num / 2.0) * 100);
+}
+
+function renderSpeciesGrid(filter='', genus='all') {
+  const grid = document.getElementById('species-grid');
+  grid.innerHTML = '';
+  const filtered = SPECIES_DATA.filter(s => {
+    const matchGenus = genus === 'all' || s.genus === genus;
+    const matchSearch = !filter || s.name.toLowerCase().includes(filter) || s.genus.toLowerCase().includes(filter) || s.desc.toLowerCase().includes(filter);
+    return matchGenus && matchSearch;
+  });
+  if (filtered.length === 0) {
+    grid.innerHTML = '<p style="color:var(--text-dim);grid-column:1/-1;padding:20px 0;">No species match your filter.</p>';
+    return;
+  }
+  filtered.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'species-card';
+    const barWidth = potencyBarWidth(s.psilocybinPct);
+    const barColor = potencyBarColor(s.potency);
+    const potencyMap = { "Very High":"badge-potency-vhigh","High":"badge-potency-high","Moderate":"badge-potency-mod","Moderate-High":"badge-potency-high","Low":"badge-potency-low","Low-Moderate":"badge-potency-low" };
+    card.innerHTML = `
+      <div class="species-card-name">${s.name}</div>
+      <div class="species-card-genus">Genus: ${s.genus}</div>
+      <div class="species-card-badges">
+        <span class="badge ${potencyMap[s.potency]||'badge-potency-low'}">${s.potency} Potency</span>
+        <span class="badge ${s.subClass}">${s.substrate}</span>
+        ${s.bluing ? '<span class="badge" style="background:rgba(78,201,240,0.1);color:#4ec9f0;border:1px solid rgba(78,201,240,0.3);">Bluing</span>' : ''}
+      </div>
+      <p class="species-card-desc">${s.desc}</p>
+      <div class="potency-bar-wrap">
+        <div class="potency-bar-label">
+          <span>Psilocybin</span>
+          <span>${s.psilocybinPct}% dw</span>
+        </div>
+        <div class="potency-bar-track">
+          <div class="potency-bar-fill" style="width:${barWidth}%;background:${barColor};"></div>
+        </div>
+      </div>
+    `;
+    card.addEventListener('click', () => openSpeciesModal(s));
+    grid.appendChild(card);
+  });
+}
+
+document.getElementById('species-search').addEventListener('input', function() {
+  const activeGenus = document.querySelector('.genus-filter.active').dataset.genus;
+  renderSpeciesGrid(this.value.toLowerCase(), activeGenus);
+});
+document.querySelectorAll('.genus-filter').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.genus-filter').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    const searchTerm = document.getElementById('species-search').value.toLowerCase();
+    renderSpeciesGrid(searchTerm, this.dataset.genus);
+  });
+});
+
+/* ──────────────────────────────────────────────────────
+   SPECIES MODAL
+─────────────────────────────────────────────────────── */
+function openSpeciesModal(s) {
+  const potencyMap = { "Very High":"badge-potency-vhigh","High":"badge-potency-high","Moderate":"badge-potency-mod","Moderate-High":"badge-potency-high","Low":"badge-potency-low","Low-Moderate":"badge-potency-low" };
+  const statesWithSpecies = Object.entries(STATE_DATA)
+    .filter(([,d]) => d.species.includes(s.name))
+    .map(([name]) => name);
+
+  const stateChips = statesWithSpecies.length
+    ? statesWithSpecies.map(st => `<span class="state-chip" data-state="${st}">${st}</span>`).join('')
+    : '<span style="font-size:0.85rem;color:var(--text-dim);">Not documented in any state in our database</span>';
+
+  document.getElementById('modal-content').innerHTML = `
+    <div class="modal-species-name">${s.name}</div>
+    <div style="font-size:0.78rem;font-family:var(--font-mono);color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">Genus: ${s.genus}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+      <span class="badge ${potencyMap[s.potency]||'badge-potency-low'}">${s.potency} Potency</span>
+      <span class="badge ${s.subClass}">${s.substrate}</span>
+      ${s.bluing ? '<span class="badge" style="background:rgba(78,201,240,0.1);color:#4ec9f0;border:1px solid rgba(78,201,240,0.3);">Bluing Reaction</span>' : '<span class="badge" style="background:var(--card);color:var(--text-dim);border:1px solid var(--border);">No bluing</span>'}
+    </div>
+    <div class="modal-section">
+      <h4>Description &amp; Ecology</h4>
+      <p>${s.desc}</p>
+    </div>
+    <div class="modal-two-col">
+      <div class="modal-stat"><div class="modal-stat-label">Psilocybin %</div><div class="modal-stat-value">${s.psilocybinPct}%</div></div>
+      <div class="modal-stat"><div class="modal-stat-label">Psilocin %</div><div class="modal-stat-value">${s.psilocinPct}%</div></div>
+      <div class="modal-stat"><div class="modal-stat-label">Spore Color</div><div class="modal-stat-value" style="font-size:0.9rem;">${s.sporeColor}</div></div>
+      <div class="modal-stat"><div class="modal-stat-label">Fruiting Season</div><div class="modal-stat-value" style="font-size:0.9rem;">${s.season}</div></div>
+    </div>
+    <div class="modal-section">
+      <h4>Preferred Climate &amp; Substrate</h4>
+      <p>${s.climate} &nbsp;·&nbsp; ${s.substrate}</p>
+    </div>
+    ${s.lookalikes.length ? `<div class="modal-section">
+      <h4>⚠ Dangerous Look-alikes</h4>
+      <p style="color:var(--danger);">${s.lookalikes.join(', ')}</p>
+      <p style="margin-top:8px;">Always obtain a spore print and consult an expert before consuming any wild specimen.</p>
+    </div>` : ''}
+    <div class="modal-section">
+      <h4>Documented US States (${statesWithSpecies.length})</h4>
+      <div class="modal-states-list">${stateChips}</div>
+    </div>
+  `;
+
+  document.getElementById('species-modal').classList.add('open');
+
+  // State chips navigate to Explorer
+  document.querySelectorAll('#modal-content .state-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.getElementById('species-modal').classList.remove('open');
+      switchTab('explorer');
+      setTimeout(() => loadState(chip.dataset.state), 100);
+    });
+  });
+}
+
+document.getElementById('modal-close-btn').addEventListener('click', () => {
+  document.getElementById('species-modal').classList.remove('open');
+});
+document.getElementById('species-modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('species-modal')) {
+    document.getElementById('species-modal').classList.remove('open');
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('species-modal').classList.remove('open');
+});
+
+/* ──────────────────────────────────────────────────────
+   POTENCY GUIDE
+─────────────────────────────────────────────────────── */
+function renderPotency() {
+  const list = document.getElementById('potency-list');
+  const sorted = [...SPECIES_DATA].sort((a,b) => {
+    const toNum = str => parseFloat(str.split('–').pop()) || 0;
+    return toNum(b.psilocybinPct) - toNum(a.psilocybinPct);
+  });
+  const maxP = 2.0;
+  sorted.forEach(s => {
+    const pNum  = parseFloat(s.psilocybinPct.split('–').pop()) || 0;
+    const pcNum = parseFloat((s.psilocinPct||'0').split('–').pop()) || 0;
+    const row = document.createElement('div');
+    row.className = 'potency-row';
+    const potencyMap = { "Very High":"badge-potency-vhigh","High":"badge-potency-high","Moderate":"badge-potency-mod","Moderate-High":"badge-potency-high","Low":"badge-potency-low","Low-Moderate":"badge-potency-low" };
+    row.innerHTML = `
+      <div>
+        <div class="potency-species-name">${s.name}</div>
+        <div style="font-size:0.72rem;font-family:var(--font-mono);color:var(--text-dim);margin-top:4px;">${s.substrate}</div>
+        <span class="badge ${potencyMap[s.potency]||'badge-potency-low'}" style="margin-top:8px;">${s.potency}</span>
+      </div>
+      <div class="potency-bars">
+        <div class="potency-bar-row">
+          <span class="potency-bar-key">Psilocybin</span>
+          <div class="p-track"><div class="p-fill p-fill-psilo" style="width:${Math.min(100,(pNum/maxP)*100)}%;"></div></div>
+        </div>
+        <div class="potency-bar-row">
+          <span class="potency-bar-key">Psilocin</span>
+          <div class="p-track"><div class="p-fill p-fill-psilocin" style="width:${Math.min(100,(pcNum/maxP)*100)}%;"></div></div>
+        </div>
+      </div>
+      <div class="potency-pct">
+        <div style="color:var(--info);">${s.psilocybinPct}%</div>
+        <div style="color:var(--accent2);margin-top:4px;">${s.psilocinPct}%</div>
+      </div>
+    `;
+    row.style.cursor = 'pointer';
+    row.addEventListener('click', () => openSpeciesModal(s));
+    list.appendChild(row);
+  });
+}
+
+/* ──────────────────────────────────────────────────────
+   SAFETY SECTION
+─────────────────────────────────────────────────────── */
+function renderSafety() {
+  const grid = document.getElementById('lookalike-grid');
+  LOOKALIKES.forEach(l => {
+    const card = document.createElement('div');
+    card.className = 'lookalike-card';
+    card.innerHTML = `
+      <h3>${l.name}</h3>
+      <div class="danger-label">${l.nickname} — ${l.danger}</div>
+      <p style="font-size:0.84rem;color:var(--text-muted);">${l.desc}</p>
+      <div style="margin-top:14px;font-size:0.75rem;font-family:var(--font-mono);color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">How to distinguish:</div>
+      ${l.distinguish.map(d => `<div style="display:flex;gap:8px;font-size:0.82rem;color:var(--text-muted);margin-bottom:6px;align-items:flex-start;"><span style="color:var(--accent);flex-shrink:0;">✓</span><span>${d}</span></div>`).join('')}
+    `;
+    grid.appendChild(card);
+  });
+
+  const checklist = document.getElementById('id-checklist');
+  ID_CHECKLIST.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'check-item';
+    el.innerHTML = `<span class="check-icon ${item.ok ? 'ok' : 'bad'}">${item.ok ? '✓' : '✗'}</span><span>${item.text}</span>`;
+    checklist.appendChild(el);
+  });
+}
+
+/* ──────────────────────────────────────────────────────
+   CLINICAL SECTION
+─────────────────────────────────────────────────────── */
+function renderClinical() {
+  const grid = document.getElementById('clinical-grid');
+  CLINICAL_DATA.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div style="font-size:2rem;margin-bottom:10px;">${c.icon}</div>
+      <h3>${c.title}</h3>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-top:8px;">${c.body}</p>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* ──────────────────────────────────────────────────────
+   INITIALISE
+─────────────────────────────────────────────────────── */
+function init() {
+  renderSpeciesGrid();
+  renderPotency();
+  renderSafety();
+  renderClinical();
+  updateBookmarkUI();
+
+  // Restore last active tab
+  switchTab(activeTab);
+
+  // Restore last viewed state
+  if (currentState && STATE_DATA[currentState]) {
+    loadState(currentState);
+  }
+}
+
+init();
+</script>
+</body>
+</html>

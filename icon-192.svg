@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <defs>
+    <radialGradient id="capGrad" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#a06b1a"/>
+      <stop offset="60%" stop-color="#6b3e0a"/>
+      <stop offset="100%" stop-color="#3a1f04"/>
+    </radialGradient>
+    <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5eef8a" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#5eef8a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0d2010"/>
+      <stop offset="100%" stop-color="#060e07"/>
+    </radialGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softglow">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background rounded square -->
+  <rect width="192" height="192" rx="36" fill="url(#bgGrad)"/>
+
+  <!-- Subtle grid pattern overlay -->
+  <rect width="192" height="192" rx="36" fill="none" stroke="#1a3a1e" stroke-width="0.5" opacity="0.4"/>
+
+  <!-- Mycelium threads (background) -->
+  <g opacity="0.25" stroke="#5eef8a" stroke-width="0.8" fill="none">
+    <path d="M20,160 Q50,130 80,145 Q110,160 140,135 Q165,120 175,140"/>
+    <path d="M15,175 Q45,150 70,160 Q95,170 120,155"/>
+    <path d="M140,175 Q160,158 175,165"/>
+    <path d="M30,170 Q40,148 55,155"/>
+    <path d="M100,175 Q115,160 130,168 Q150,178 165,170"/>
+  </g>
+
+  <!-- Stem -->
+  <rect x="80" y="112" width="32" height="52" rx="8" fill="#7a5210"/>
+  <rect x="84" y="112" width="10" height="52" rx="4" fill="#9a6a18" opacity="0.5"/>
+  <!-- Stem veil ring -->
+  <ellipse cx="96" cy="132" rx="22" ry="5" fill="#8B6014" opacity="0.7"/>
+  <ellipse cx="96" cy="132" rx="22" ry="5" fill="none" stroke="#c9a84c" stroke-width="1" opacity="0.6"/>
+
+  <!-- Mushroom cap shadow -->
+  <ellipse cx="96" cy="118" rx="66" ry="18" fill="#000" opacity="0.35"/>
+
+  <!-- Mushroom cap main -->
+  <path d="M20,110 Q30,62 96,55 Q162,62 172,110 Q140,125 96,126 Q52,125 20,110 Z" fill="url(#capGrad)"/>
+
+  <!-- Cap highlight ridge -->
+  <path d="M38,100 Q55,72 96,67 Q137,72 154,100" fill="none" stroke="#c9a84c" stroke-width="1.5" opacity="0.4"/>
+
+  <!-- Cap sheen -->
+  <ellipse cx="82" cy="80" rx="30" ry="14" fill="#fff" opacity="0.06" transform="rotate(-15,82,80)"/>
+
+  <!-- Bioluminescent glow spots on cap edge -->
+  <g filter="url(#glow)">
+    <circle cx="42" cy="108" r="4.5" fill="#5eef8a" opacity="0.85"/>
+    <circle cx="66" cy="117" r="3.5" fill="#5eef8a" opacity="0.75"/>
+    <circle cx="96" cy="120" r="5" fill="#5eef8a" opacity="0.9"/>
+    <circle cx="126" cy="117" r="3.5" fill="#5eef8a" opacity="0.75"/>
+    <circle cx="150" cy="108" r="4.5" fill="#5eef8a" opacity="0.85"/>
+    <!-- Spore pores on cap top -->
+    <circle cx="75" cy="78" r="2.5" fill="#b8f542" opacity="0.7"/>
+    <circle cx="96" cy="68" r="3" fill="#b8f542" opacity="0.8"/>
+    <circle cx="115" cy="76" r="2.5" fill="#b8f542" opacity="0.7"/>
+    <circle cx="88" cy="92" r="2" fill="#5eef8a" opacity="0.6"/>
+    <circle cx="104" cy="91" r="2" fill="#5eef8a" opacity="0.6"/>
+  </g>
+
+  <!-- Ambient glow behind mushroom -->
+  <ellipse cx="96" cy="110" rx="55" ry="20" fill="url(#glowGrad)" opacity="0.15"/>
+
+  <!-- Gill lines under cap -->
+  <g opacity="0.35" stroke="#3a1f04" stroke-width="0.8" fill="none">
+    <line x1="40" y1="112" x2="50" y2="122"/>
+    <line x1="60" y1="118" x2="64" y2="124"/>
+    <line x1="80" y1="122" x2="80" y2="126"/>
+    <line x1="96" y1="123" x2="96" y2="126"/>
+    <line x1="112" y1="122" x2="112" y2="126"/>
+    <line x1="132" y1="118" x2="128" y2="124"/>
+    <line x1="152" y1="112" x2="142" y2="122"/>
+  </g>
+</svg>
